@@ -176,6 +176,18 @@ function makeRenderer() {
   }
 
   function paintLogo(ctx, logo, w, h, fontSize, fit, settings, makeCanvas) {
+    if (settings.logoFollowsText) {
+      const layer = makeCanvas(Math.ceil(w * fit), Math.ceil(h * fit));
+      const brush = layer.getContext('2d');
+      brush.imageSmoothingQuality = 'high';
+      brush.drawImage(logo, 0, 0, layer.width, layer.height);
+      brush.globalCompositeOperation = 'source-in';
+      brush.fillStyle = settings.textColor;
+      brush.fillRect(0, 0, layer.width, layer.height);
+      ctx.drawImage(layer, 0, -h / 2, w, h);
+      layer.width = 0;
+      return;
+    }
     const radius = fontSize * settings.logoRange / 100;
     const opacity = settings.logoStrength / 100;
     const effect = settings.logoEffect;
@@ -199,7 +211,8 @@ function makeRenderer() {
   }
 
   function drawWatermark(ctx, geo, settings, meta, outputBase, logo, makeCanvas) {
-    if (settings.watermark === 'off' || (!settings.textOpacity && !logo)) return;
+    const logoImage = settings.showDevice ? logo?.image : null;
+    if (settings.watermark === 'off' || (!settings.textOpacity && (settings.logoFollowsText || !logoImage))) return;
     const centered = settings.watermark === 'center';
     const useFooter = settings.watermarkArea === 'footer' ||
       (settings.watermarkArea === 'auto' && settings.watermark !== 'float');
@@ -214,7 +227,6 @@ function makeRenderer() {
     const brand = settings.showDevice && showText ? String(meta.make || '').trim() : '';
     const model = settings.showDevice && showText ? String(meta.model || '').trim() : '';
     const lens = settings.showDevice && showText && !centered ? String(meta.lens || '').trim() : '';
-    const logoImage = settings.showDevice ? logo?.image : null;
     let cleanModel = model;
     if (brand && model.toLowerCase().startsWith(`${brand.toLowerCase()} `)) cleanModel = model.slice(brand.length).trim();
     else if (logoImage && cleanModel.toLowerCase().startsWith(`${logo.brand} `)) cleanModel = cleanModel.slice(logo.brand.length).trim();

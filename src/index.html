@@ -148,7 +148,8 @@
         </div>
         <div class="setting-block" data-visible="brand">
           <h3>品牌标志</h3>
-          <label class="field-row"><span>标志效果</span><select data-setting="logoEffect"><option value="none">无效果</option><option value="shadow">投影</option><option value="glow">外发光</option><option value="outline">描边</option></select></label>
+          <label class="field-row"><span>跟随文字样式</span><input type="checkbox" class="switch" data-setting="logoFollowsText"></label>
+          <label class="field-row" data-visible="independentLogo"><span>标志效果</span><select data-setting="logoEffect"><option value="none">无效果</option><option value="shadow">投影</option><option value="glow">外发光</option><option value="outline">描边</option></select></label>
           <div class="control-list effect-detail" data-visible="logoEffect">
             <label class="field-row" data-visible="logoShadow"><span>投影颜色</span><span class="color-control"><input type="color" data-setting="logoShadowColor"><code></code></span></label>
             <label class="field-row" data-visible="logoGlow"><span>发光颜色</span><span class="color-control"><input type="color" data-setting="logoGlowColor"><code></code></span></label>

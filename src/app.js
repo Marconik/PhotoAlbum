@@ -15,7 +15,7 @@
     shadow: false, shadowStrength: 56, shadowRange: 4, glow: false, glowStrength: 60, glowRange: 3.5,
     watermark: 'split', watermarkArea: 'auto', textSize: 2.75, textColor: '#1a2733', textOpacity: 100,
     textShadow: false, textShadowStrength: 70, textShadowRange: 28,
-    logoEffect: 'none', logoStrength: 78, logoRange: 28,
+    logoFollowsText: false, logoEffect: 'none', logoStrength: 78, logoRange: 28,
     logoShadowColor: '#000000', logoGlowColor: '#ffffff', logoOutlineColor: '#ffffff',
     showDevice: true, showParams: true, showDate: true, showLocation: false,
     devicePosition: 'mr', paramsPosition: 'ml', datePosition: 'ml', locationPosition: 'ml',
@@ -96,7 +96,8 @@
       inside: settings.frame === 'inside', blur: settings.frame === 'blur',
       outer: ring && settings.frame !== 'inside', shadow: settings.shadow, glow: settings.glow,
       watermark: settings.watermark !== 'off', textShadow: settings.textShadow, date: settings.showDate,
-      brand: settings.watermark !== 'off' && settings.showDevice, logoEffect: settings.logoEffect !== 'none',
+      brand: settings.watermark !== 'off' && settings.showDevice, independentLogo: !settings.logoFollowsText,
+      logoEffect: !settings.logoFollowsText && settings.logoEffect !== 'none',
       logoShadow: settings.logoEffect === 'shadow', logoGlow: settings.logoEffect === 'glow', logoOutline: settings.logoEffect === 'outline',
       customDate: settings.dateFormat === 'custom', quality: settings.format !== 'image/png',
     };

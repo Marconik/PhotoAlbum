@@ -20,6 +20,6 @@
 
 ## 品牌标志
 
-「水印」的「品牌标志」会根据拍摄信息匹配 Apple iPhone、华为、佳能、索尼、尼康、富士、大疆、哈苏和徕卡。未匹配到标志时显示原始品牌文字。标志保留原有颜色和不透明度，随字体大小缩放。投影、外发光和描边三选一，可分别调节所选效果的颜色、强度和范围。文字的颜色、投影和不透明度作用于机身、镜头等文字。
+「水印」的「品牌标志」会根据拍摄信息匹配 Apple iPhone、华为、佳能、索尼、尼康、富士、大疆、哈苏和徕卡。未匹配到标志时显示原始品牌文字。标志随字体大小缩放。默认保留原有颜色和不透明度，可单独设置投影、外发光或描边。打开「跟随文字样式」后，标志的可见区域统一使用文字颜色，保留原有的透明轮廓，并共用文字的不透明度和投影设置。
 
 标志随网页打包。素材来源：[Apple](https://commons.wikimedia.org/wiki/File:Apple_logo_black.svg)、[华为](https://www.huawei.com/en/)、[佳能](https://commons.wikimedia.org/wiki/File:Canon_logo.svg)、[索尼](https://commons.wikimedia.org/wiki/File:Sony_logo.svg)、[尼康](https://commons.wikimedia.org/wiki/File:Nikon_Logo.svg)、[富士](https://commons.wikimedia.org/wiki/File:Fujifilm_logo.svg)、[大疆](https://commons.wikimedia.org/wiki/File:DJI_Innovations_logo.svg)、[哈苏](https://commons.wikimedia.org/wiki/File:Hasselblad_logo.svg)、[徕卡](https://commons.wikimedia.org/wiki/File:Leica_Camera.svg)。
