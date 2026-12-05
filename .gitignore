@@ -1,0 +1,16 @@
+# Generated builds and offline packages
+/dist/
+/PhotoAlbum.html
+/PhotoAlbum-source.zip
+
+# Local dependencies and environment
+/node_modules/
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
