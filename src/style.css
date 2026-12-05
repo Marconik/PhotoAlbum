@@ -184,6 +184,12 @@ dialog::backdrop { background: #1a2c49a0; backdrop-filter: blur(3px); }
 .export-progress p, .export-errors { font-size: .83rem; color: var(--muted); }
 .export-progress progress { accent-color: var(--accent); width: 100%; }
 .export-errors { max-height: 130px; overflow: auto; color: #8c343c; background: #fff0f1; border-radius: 7px; padding: 8px; overflow-wrap: anywhere; }
+.prepared-photos { display: grid; gap: 8px; padding: 12px 0; border-block: 1px solid var(--line); }
+.prepared-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.prepared-photos details { font-size: .85rem; }
+.prepared-photos summary { cursor: pointer; }
+.prepared-photos ul { max-height: 130px; overflow: auto; padding: 5px 0; list-style: none; }
+.prepared-photos li button { text-align: left; overflow-wrap: anywhere; }
 .toast { position: fixed; z-index: 7; bottom: 18px; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(92vw, 550px); background: #20344c; color: #fff; border-radius: 8px; box-shadow: 0 4px 23px #1c344941; padding: 11px 13px; font-size: .875rem; }
 
 @media (min-width: 1400px) {

@@ -191,14 +191,25 @@
   <dialog id="export-dialog" aria-labelledby="export-title">
     <form id="export-form">
       <div class="dialog-heading"><h2 id="export-title">导出照片</h2><button type="button" class="icon-button" id="close-export" aria-label="关闭导出设置"><svg><use href="#i-close"/></svg></button></div>
-      <label class="field-row"><span>导出范围</span><select id="export-target"><option value="active">当前照片</option><option value="selected">已勾选照片（ZIP）</option><option value="all">全部照片（ZIP）</option></select></label>
+      <label class="field-row"><span>导出范围</span><select id="export-target" aria-describedby="batch-export-hint"><option value="active">当前照片</option><option value="selected">已勾选照片</option><option value="all">全部照片</option></select></label>
+      <p class="field-hint" id="batch-export-hint" aria-live="polite" hidden></p>
+      <label class="field-row" id="export-method-row" hidden><span>导出方式</span><select id="export-method"><option value="zip">ZIP 压缩包</option><option value="files">独立图片文件</option></select></label>
       <label class="field-row"><span>图片格式</span><select data-setting="format"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></label>
       <label class="range dialog-range" data-visible="quality"><span>编码质量</span><output></output><input type="range" min="50" max="100" data-setting="quality" data-unit="%"></label>
-      <label class="field-row"><span>最终长边</span><select data-setting="resolution"><option value="0">原始分辨率 + 外框</option><option value="4096">最大 4096 px</option><option value="2560">最大 2560 px</option><option value="1600">最大 1600 px</option></select></label>
+      <label class="field-row"><span>清晰度</span><select data-setting="resolution"><option value="2048">标准（2K）</option><option value="4096">高清（4K）</option><option value="0">原图（原始分辨率）</option></select></label>
+      <p class="field-hint">标准和高清的成品长边分别最多为 2048 和 4096 像素。原图保留原始像素尺寸，加外框后画布会扩大。</p>
       <p class="field-hint">拍摄信息会绘入水印，输出图片不附带原始 EXIF。</p>
       <div id="export-progress" class="export-progress" hidden><progress id="progress" value="0" max="1"></progress><p id="progress-label" aria-live="polite"></p></div>
       <div id="export-errors" class="export-errors" role="status" hidden></div>
-      <div class="dialog-actions"><button class="button secondary" type="button" id="cancel-export">取消</button><button class="button primary" type="submit" id="start-export"><svg><use href="#i-download"/></svg>下载</button></div>
+      <div id="prepared-photos" class="prepared-photos" hidden>
+        <div class="prepared-actions">
+          <button class="button primary" type="button" id="share-photos" hidden>打开系统分享</button>
+          <button class="button secondary" type="button" id="download-photos">下载全部图片</button>
+        </div>
+        <p class="field-hint" id="prepared-feedback" role="status"></p>
+        <details id="individual-photos"><summary>逐张下载</summary><ul id="photo-download-list"></ul></details>
+      </div>
+      <div class="dialog-actions"><button class="button secondary" type="button" id="cancel-export">取消</button><button class="button primary" type="submit" id="start-export"><svg><use href="#i-download"/></svg><span>下载</span></button></div>
     </form>
   </dialog>
   <div class="toast" id="toast" role="status" hidden></div>

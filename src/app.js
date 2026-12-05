@@ -8,6 +8,7 @@
   const render = makeRenderer();
   const domCanvas = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
   const tick = () => new Promise(resolve => setTimeout(resolve, 0));
+  const maxBatchPhotos = 64;
   const initial = {
     frame: 'solid', frameColor: '#ffffff', borderMode: 'ring', spacing: 'equal', border: 2.7, footer: 13.5,
     blur: 5.5, blurTint: 0, zoom: 100, frameOpacity: 55, radius: 0,
@@ -19,7 +20,7 @@
     showDevice: true, showParams: true, showDate: true, showLocation: false,
     devicePosition: 'mr', paramsPosition: 'ml', datePosition: 'ml', locationPosition: 'ml',
     dateFormat: 'YYYY.MM.DD TIME', customDate: 'YYYY-MM-DD HH:mm:ss',
-    format: 'image/jpeg', quality: 94, resolution: 0,
+    format: 'image/jpeg', quality: 94, resolution: 2048,
   };
   const presets = {
     center: { devicePosition: 'mc', paramsPosition: 'mc', datePosition: 'mc', locationPosition: 'mc', textColor: '#f9f9f9', textShadow: true },
@@ -289,6 +290,7 @@
     $('#select-all').disabled = !photos.size;
     $('#remove-selected').disabled = !selected.size;
     $('#open-export').disabled = !photos.size;
+    if (dialog.open && !exportRun) updateBatchHint();
     for (const tile of $$('.film-item')) {
       const id = Number(tile.dataset.id);
       tile.classList.toggle('active', id === activeId);
@@ -546,6 +548,69 @@
   }
 
   const dialog = $('#export-dialog');
+  const exportForm = $('#export-form');
+  const exportTarget = $('#export-target');
+  const exportMethod = $('#export-method');
+  const sharePhotos = $('#share-photos');
+  const downloadPhotos = $('#download-photos');
+  const preparedFeedback = $('#prepared-feedback');
+  let preparedFiles = [];
+  function updateBatchHint() {
+    const hint = $('#batch-export-hint');
+    const mode = exportTarget.value;
+    hint.hidden = mode === 'active';
+    const count = mode === 'all' ? photos.size : selected.size;
+    hint.textContent = hint.hidden ? '' : `当前范围 ${count} 张，单次批量导出最多 ${maxBatchPhotos} 张。`;
+  }
+  function updateExportOptions() {
+    const batch = exportTarget.value !== 'active';
+    $('#export-method-row').hidden = !batch;
+    $('#start-export span').textContent = batch && exportMethod.value === 'files' ? '准备照片' : '下载';
+    updateBatchHint();
+  }
+  function showPreparedFiles(files) {
+    preparedFiles = files;
+    const ready = files.length > 0;
+    const canShare = ready && typeof navigator.share === 'function'
+      && typeof navigator.canShare === 'function' && navigator.canShare({ files });
+    $('#prepared-photos').hidden = !ready;
+    $('#start-export').hidden = ready;
+    $('#cancel-export').textContent = ready ? '关闭' : '取消';
+    sharePhotos.hidden = !canShare;
+    sharePhotos.disabled = false;
+    preparedFeedback.textContent = canShare ? '在系统菜单中选择「存储图像」或「保存到相册」（如有提供）。' : '';
+    $('#individual-photos').open = false;
+    $('#photo-download-list').replaceChildren(...files.map(file => {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'text-button';
+      button.textContent = file.name;
+      button.addEventListener('click', () => download(file, file.name));
+      item.append(button);
+      return item;
+    }));
+    if (ready) (canShare ? sharePhotos : downloadPhotos).focus();
+  }
+  sharePhotos.addEventListener('click', async () => {
+    const files = preparedFiles;
+    if (!files.length || sharePhotos.disabled) return;
+    sharePhotos.disabled = true;
+    try {
+      await navigator.share({ files });
+      if (files === preparedFiles) preparedFeedback.textContent = '照片已交给系统处理。';
+    } catch (error) {
+      if (files === preparedFiles && error.name !== 'AbortError') {
+        preparedFeedback.textContent = '系统未能分享这批照片。可以下载图片，或减少张数后重试。';
+      }
+    } finally {
+      if (files === preparedFiles) sharePhotos.disabled = false;
+    }
+  });
+  downloadPhotos.addEventListener('click', () => {
+    for (const file of preparedFiles) download(file, file.name);
+    preparedFeedback.textContent = '已请求下载。如果浏览器限制多文件下载，请使用下方的「逐张下载」。';
+  });
   const closeExport = () => {
     if (exportRun) {
       exportRun.cancelled = true;
@@ -553,10 +618,18 @@
     } else dialog.close();
   };
   $('#open-export').addEventListener('click', () => {
-    $('#export-target').value = selected.size > 1 ? 'selected' : 'active';
+    exportTarget.value = selected.size > 1 ? 'selected' : 'active';
     $('#export-progress').hidden = true;
-    $('#export-errors').hidden = true;
+    showExportErrors([]);
+    updateExportOptions();
     dialog.showModal();
+  });
+  exportForm.addEventListener('change', () => {
+    if (exportRun) return;
+    $('#export-progress').hidden = true;
+    updateExportOptions();
+    showPreparedFiles([]);
+    showExportErrors([]);
   });
   $('#close-export').addEventListener('click', closeExport);
   $('#cancel-export').addEventListener('click', closeExport);
@@ -565,13 +638,17 @@
     event.preventDefault();
     closeExport();
   });
+  dialog.addEventListener('close', () => {
+    if (!dialog.open) showPreparedFiles([]);
+  });
 
   function showExportErrors(errors) {
     $('#export-errors').replaceChildren(...errors.map(text => Object.assign(document.createElement('p'), { textContent: text })));
     $('#export-errors').hidden = !errors.length;
   }
-  async function processExport(mode, options, jobs, run) {
-    const archive = mode === 'active' ? null : makeZip();
+  async function processExport(method, options, jobs, run) {
+    const archive = method === 'zip' ? makeZip() : null;
+    const files = [];
     const names = new Set();
     const errors = [];
     let exported = 0;
@@ -588,6 +665,7 @@
         if (run.cancelled) break;
         const name = outputName(job.file, options, names);
         if (archive) await archive.add(name, blob);
+        else if (method === 'files') files.push(new File([blob], name, { type: blob.type }));
         else download(blob, name);
         exported++;
       } catch (error) {
@@ -602,26 +680,36 @@
       return;
     }
     if (archive && exported) download(archive.finish(), 'PhotoAlbum.zip');
-    $('#progress-label').textContent = exported ? `已导出 ${exported} / ${jobs.length} 张照片` : '导出失败';
+    const result = method === 'files' ? '已准备' : '已导出';
+    $('#progress-label').textContent = exported ? `${result} ${exported} / ${jobs.length} 张照片` : '导出失败';
     showExportErrors(errors);
-    if (exported && !errors.length) { dialog.close(); notify(`已导出 ${exported} 张照片`); }
+    if (files.length) showPreparedFiles(files);
+    else if (exported && !errors.length) { dialog.close(); notify(`已导出 ${exported} 张照片`); }
   }
-  $('#export-form').addEventListener('submit', async event => {
+  exportForm.addEventListener('submit', async event => {
     event.preventDefault();
     if (exportRun) return;
-    const mode = $('#export-target').value;
-    const jobs = targets(mode).map(({ file, w, h, ...photo }) => ({ file, w, h, meta: metadata(photo) }));
-    if (!jobs.length) { showExportErrors(['请在照片队列中勾选要导出的照片。']); return; }
+    const mode = exportTarget.value;
+    const chosen = targets(mode);
+    if (!chosen.length) { showExportErrors(['请在照片队列中勾选要导出的照片。']); return; }
+    if (chosen.length > maxBatchPhotos) {
+      showExportErrors([`本次选择了 ${chosen.length} 张照片。请在照片队列中每次勾选至多 ${maxBatchPhotos} 张，分批导出。`]);
+      return;
+    }
+    const jobs = chosen.map(({ file, w, h, ...photo }) => ({ file, w, h, meta: metadata(photo) }));
+    const method = mode === 'active' ? 'single' : exportMethod.value;
+    showPreparedFiles([]);
     const run = { cancelled: false };
     exportRun = run;
     const disabledWhileRunning = $$('#export-form select, #export-form input, #start-export');
     for (const control of disabledWhileRunning) control.disabled = true;
-    try { await processExport(mode, { ...settings }, jobs, run); }
+    try { await processExport(method, { ...settings }, jobs, run); }
     catch (error) { showExportErrors([error.message]); }
     finally {
       exportRun = null;
       stopWorker(new Error('导出结束。'));
       for (const control of disabledWhileRunning) control.disabled = false;
+      updateBatchHint();
     }
   });
 
